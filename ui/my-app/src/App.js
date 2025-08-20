@@ -2,8 +2,9 @@ import logo from './logo.svg';
 import './App.css';
 
 function calculate(){
-  // Get calculation from the backend
-  // Update results area
+  
+alert('you have press the button');
+
 }
 
 function App() {

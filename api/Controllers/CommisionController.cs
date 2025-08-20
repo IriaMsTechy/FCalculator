@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FCamara.CommissionCalculator.Controllers
@@ -7,27 +8,32 @@ namespace FCamara.CommissionCalculator.Controllers
     public class CommisionController : ControllerBase
     {
         [ProducesResponseType(typeof(CommissionCalculationResponse), 200)]
+        [ProducesResponseType(typeof(CommissionCalculationResponse), 400)]
         [HttpPost]
         public IActionResult Calculate(CommissionCalculationRequest calculationRequest)
         {
-            return Ok(new CommissionCalculationResponse() { 
-                FCamaraCommissionAmount = 999,
-                CompetitorCommissionAmount = 100
-            });
+            if (calculationRequest.LocalSalesCount < 0 || calculationRequest.ForeignSalesCount < 0 || calculationRequest.AverageSaleAmount < 0) { return BadRequest(new CommissionCalculationResponse()); }
+            else
+            {
+                return Ok(new CommissionCalculationResponse()
+                {
+                    FCamaraCommissionAmount = ((decimal)0.2 * calculationRequest.LocalSalesCount * calculationRequest.AverageSaleAmount) + ((decimal)0.35 * calculationRequest.ForeignSalesCount * calculationRequest.AverageSaleAmount),
+                    CompetitorCommissionAmount = ((decimal)0.02 * calculationRequest.LocalSalesCount * calculationRequest.AverageSaleAmount) + ((decimal)0.0755 * calculationRequest.ForeignSalesCount * calculationRequest.AverageSaleAmount)
+                });
+            }
         }
     }
 
     public class CommissionCalculationRequest
     {
-        public int LocalSalesCount { get; set; }
-        public int ForeignSalesCount { get; set; }
         public decimal AverageSaleAmount { get; set; }
+        public int ForeignSalesCount { get; set; }
+        public int LocalSalesCount { get; set; }
     }
 
     public class CommissionCalculationResponse
     {
-        public decimal FCamaraCommissionAmount { get; set; }
-
         public decimal CompetitorCommissionAmount { get; set; }
+        public decimal FCamaraCommissionAmount { get; set; }
     }
 }
